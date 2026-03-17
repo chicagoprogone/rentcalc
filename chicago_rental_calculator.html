@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chicago Multifamily Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #161719;
+    --surface2: #1e2023;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e6e0;
+    --text2: #8a8880;
+    --text3: #5a5856;
+    --accent: #c8a96e;
+    --accent2: #a07840;
+    --green: #4caf7d;
+    --green-bg: rgba(76,175,125,0.1);
+    --warn: #e0a030;
+    --warn-bg: rgba(224,160,48,0.1);
+    --red: #e05555;
+    --red-bg: rgba(224,85,85,0.1);
+    --blue: #5090d0;
+    --blue-bg: rgba(80,144,208,0.1);
+    --mono: 'DM Mono', monospace;
+    --serif: 'Playfair Display', serif;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .logo-mark {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+  .logo-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .header-right {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+  }
+
+  /* LAYOUT */
+  .app {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* PANELS */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text2);
+  }
+  .panel-body { padding: 18px; }
+
+  /* PROPERTY CARD */
+  .prop-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .prop-addr {
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .prop-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+    line-height: 1.8;
+  }
+  .prop-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .badge-gold { background: rgba(200,169,110,0.15); color: var(--accent); border: 1px solid rgba(200,169,110,0.25); }
+  .badge-gray { background: var(--surface2); color: var(--text3); border: 1px solid var(--border); }
+
+  /* INPUTS */
+  .input-section { margin-bottom: 20px; }
+  .input-section-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .input-label {
+    font-size: 12px;
+    color: var(--text2);
+    flex: 1.4;
+    min-width: 0;
+  }
+  .input-wrap { flex: 1; }
+  .input-val {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    min-width: 52px;
+    text-align: right;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--border2);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 12px 18px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-panel { display: none; padding: 20px; }
+  .tab-panel.active { display: block; }
+
+  /* METRICS GRID */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .metric-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.4;
+    transition: opacity 0.3s, background 0.3s;
+  }
+  .metric-card.good::before { background: var(--green); opacity: 1; }
+  .metric-card.warn::before { background: var(--warn); opacity: 1; }
+  .metric-card.bad::before { background: var(--red); opacity: 1; }
+  .metric-lbl {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+  .metric-num {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1;
+    transition: color 0.3s;
+  }
+  .metric-card.good .metric-num { color: var(--green); }
+  .metric-card.warn .metric-num { color: var(--warn); }
+  .metric-card.bad .metric-num { color: var(--red); }
+  .metric-note {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* BREAKDOWN */
+  .breakdown {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .bk-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bk-row:last-child { border-bottom: none; }
+  .bk-label { color: var(--text2); }
+  .bk-val { font-family: var(--mono); font-size: 11px; color: var(--text); }
+  .bk-val.neg { color: var(--red); }
+  .bk-val.pos { color: var(--green); }
+  .bk-divider { border-top: 1px solid var(--border2); margin: 4px 0; }
+  .bk-total { font-weight: 500; }
+  .bk-total .bk-label { color: var(--text); }
+
+  /* VERDICT */
+  .verdict {
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 0;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .verdict.good { background: var(--green-bg); border: 1px solid rgba(76,175,125,0.2); color: var(--green); }
+  .verdict.warn { background: var(--warn-bg); border: 1px solid rgba(224,160,48,0.2); color: var(--warn); }
+  .verdict.bad { background: var(--red-bg); border: 1px solid rgba(224,85,85,0.2); color: var(--red); }
+
+  /* RENT ROLL TABLE */
+  .rent-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .rent-table th {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .rent-table td {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: middle;
+  }
+  .rent-table td:last-child {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    text-align: right;
+  }
+  .rent-table tfoot td {
+    border-top: 1px solid var(--border2);
+    border-bottom: none;
+    font-weight: 500;
+    color: var(--text);
+    padding-top: 10px;
+  }
+  .rent-input {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 4px 8px;
+    width: 80px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    text-align: right;
+    transition: border-color 0.2s;
+  }
+  .rent-input:focus { outline: none; border-color: var(--accent); }
+  .unit-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--surface2);
+    color: var(--text3);
+    border: 1px solid var(--border);
+    letter-spacing: 0.05em;
+  }
+  .unit-tag.informal { background: rgba(224,160,48,0.08); color: var(--warn); border-color: rgba(224,160,48,0.2); }
+  .upside-note {
+    font-size: 10px;
+    color: var(--text3);
+    font-family: var(--mono);
+    line-height: 1.8;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  /* SCENARIOS */
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .sc-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    transition: border-color 0.2s;
+  }
+  .sc-header {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sc-name {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .sc-desc { font-size: 10px; color: var(--text3); }
+  .sc-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    padding: 3px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sc-row:last-child { border-bottom: none; font-weight: 500; }
+  .sc-row-label { color: var(--text3); }
+  .sc-row-val { font-family: var(--mono); color: var(--text); }
+
+  /* NOTES */
+  .notes-area {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+  .note-block {
+    background: var(--surface2);
+    border-left: 2px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+  .note-title {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  /* IO TOGGLE */
+  .io-note {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    padding: 2px 0;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+  }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; padding: 16px; }
+    .metrics-grid, .scenario-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    header { padding: 14px 16px; }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+    .scenario-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-mark">Multifamily</span>
+    <span class="logo-sub">Chicago · DSCR Underwriter</span>
+  </div>
+  <div class="header-right" id="header-date"></div>
+</header>
+
+<div class="app">
+
+  <!-- LEFT COLUMN: INPUTS -->
+  <div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Property</span>
+        <span class="badge badge-gold">Avondale template</span>
+      </div>
+      <div class="panel-body">
+
+        <div class="prop-card">
+          <div class="prop-addr" id="prop-addr-display">3401 N Troy St (comp)</div>
+          <div class="prop-meta">
+            4-unit corner brick · Avondale · Blue Line<br>
+            Sold Jul 2025 · Use as comp template
+          </div>
+          <div class="prop-badges">
+            <span class="badge badge-gold">M-t-M leases</span>
+            <span class="badge badge-gray">12 parking</span>
+            <span class="badge badge-gray">3rd fl upside</span>
+          </div>
+        </div>
+
+        <!-- Deal -->
+        <div class="input-section">
+          <span class="input-section-label">Deal structure</span>
+          <div class="input-row">
+            <span class="input-label">Purchase price</span>
+            <span class="input-wrap"><input type="range" id="price" min="400000" max="1200000" step="5000" value="610000" oninput="recalc()"></span>
+            <span class="input-val" id="price-v">$610K</span>
+          </div>
+          <div class="input-row">
+            <span class="input-label">Down payment</span>
+            <span class="input-wrap"><input type="range" id="down" min="20" max="40" step="5" value="25" oninput="recalc()"></span>
+            <span class="input-val" id="down-v">25%</span>
+          </div>
+          <div class="input-row">
+            <span class="input-label">DSCR rate</span>
+            <span class="input-wrap"><input type="range" id="rate" min="55" max="95" step="1" value="75" oninput="recalc()"></span>
+            <span class="input-val" id="rate-v">7.5%</span>
+          </div>
+          <div class="input-row">
+            <span class="input-label">Amortization</span>
+            <span class="input-wrap"><input type="range" id="amort" min="15" max="30" step="5" value="30" oninput="recalc()"></span>
+            <span class="input-val" id="amort-v">30 yrs</span>
+          </div>
+          <div class="input-row">
+            <span class="input-label">IO period</span>
+            <span class="input-wrap"><input type="range" id="io" min="0" max="3" step="1" value="0" oninput="recalc()"></span>
+            <span class="input-val" id="io-v">None</span>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Expenses -->
+        <div class="input-section">
+          <span class="input-section-label">Operating expenses (% of EGI)</span>
+          <div class="input-row">
+            <span class="input-label">Property taxes</span>
+            <span class="input-wrap"><input type="range" id="tax" min="8" max="20" step="1" value="14" oninput="recalc()"></span>
+            <span class="input-val" id="tax-v">14%</span>
+          </div>
+          <div class="input-row">
+            <span class="input-label">Insurance</span>
+            <span class="input-wrap"><input type="range" id="ins" min="2" max="6" step="1" value="3" oninput="recalc()"></span>
+            <span class="input-val" id="ins-v">3%</span>
+          </div>
+          <div class="input-row">
+            <span class="input-label">Maint + CapEx</span>
+            <span class="input-wrap"><input type="range" id="maint" min="5" max="15" step="1" value="8" oninput="recalc()"></span>
+            <span class="input-val" id="maint-v">8%</span>
+          </div>
+          <div class="input-row">
+            <span class="input-label">Mgmt fee</span>
+            <span class="input-wrap"><input type="range" id="mgmt" min="0" max="12" step="1" value="8" oninput="recalc()"></span>
+            <span class="input-val" id="mgmt-v">8%</span>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Vacancy -->
+        <div class="input-section" style="margin-bottom:0">
+          <span class="input-section-label">Market conditions</span>
+          <div class="input-row" style="margin-bottom:0">
+            <span class="input-label">Vacancy rate</span>
+            <span class="input-wrap"><input type="range" id="vac" min="3" max="15" step="1" value="5" oninput="recalc()"></span>
+            <span class="input-val" id="vac-v">5%</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: OUTPUTS -->
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    <!-- METRICS -->
+    <div class="metrics-grid">
+      <div class="metric-card" id="mc-dscr">
+        <div class="metric-lbl">DSCR</div>
+        <div class="metric-num" id="m-dscr">—</div>
+        <div class="metric-note">Min 1.25x to qualify</div>
+      </div>
+      <div class="metric-card" id="mc-cap">
+        <div class="metric-lbl">Cap rate</div>
+        <div class="metric-num" id="m-cap">—</div>
+        <div class="metric-note">Current rents</div>
+      </div>
+      <div class="metric-card" id="mc-coc">
+        <div class="metric-lbl">Cash-on-cash</div>
+        <div class="metric-num" id="m-coc">—</div>
+        <div class="metric-note">After debt service</div>
+      </div>
+      <div class="metric-card" id="mc-cf">
+        <div class="metric-lbl">Annual cashflow</div>
+        <div class="metric-num" id="m-cf">—</div>
+        <div class="metric-note" id="m-cf-note">—/mo</div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('breakdown')">Breakdown</button>
+        <button class="tab-btn" onclick="showTab('rentroll')">Rent roll</button>
+        <button class="tab-btn" onclick="showTab('scenarios')">Scenarios</button>
+        <button class="tab-btn" onclick="showTab('notes')">Deal notes</button>
+      </div>
+
+      <!-- BREAKDOWN TAB -->
+      <div class="tab-panel active" id="tp-breakdown">
+        <div class="breakdown" id="breakdown-table"></div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+
+      <!-- RENT ROLL TAB -->
+      <div class="tab-panel" id="tp-rentroll">
+        <table class="rent-table">
+          <thead>
+            <tr>
+              <th>Unit</th>
+              <th>Type</th>
+              <th>Current</th>
+              <th>Market rent</th>
+              <th>Annual</th>
+            </tr>
+          </thead>
+          <tbody id="rent-tbody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" style="font-family:var(--mono);font-size:10px;letter-spacing:0.05em">Total current income</td>
+              <td id="rent-total">—</td>
+            </tr>
+            <tr>
+              <td colspan="4" style="color:var(--text3);font-size:10px;font-family:var(--mono)">+ Parking ($450/mo)</td>
+              <td style="color:var(--text3);font-family:var(--mono);font-size:11px;text-align:right">$5,400</td>
+            </tr>
+            <tr>
+              <td colspan="4" style="color:var(--accent);font-size:10px;font-family:var(--mono)">Market rent total (excl. 3F)</td>
+              <td style="color:var(--accent);font-family:var(--mono);font-size:11px;text-align:right" id="rent-market-total">—</td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="upside-note">
+          Current rents estimated (all M-t-M). Market based on Avondale 2BR ~$1,650–1,850 · 1BR ~$1,200–1,400.<br>
+          3F unit (800 SF): informal/unlisted — DSCR lenders won't credit until legalized. Underwrite without it.
+        </div>
+      </div>
+
+      <!-- SCENARIOS TAB -->
+      <div class="tab-panel" id="tp-scenarios">
+        <div class="scenario-grid" id="scenario-grid"></div>
+        <div style="margin-top:14px;font-size:10px;color:var(--text3);font-family:var(--mono);line-height:1.9;letter-spacing:0.03em;">
+          CONSERVATIVE · Current below-market rents · No 3F · 7.5% rate<br>
+          BASE CASE · Rents at market over 12mo · No 3F · 7.5% rate<br>
+          UPSIDE · All market + 3F legalized · 6.8% rate (refi or better market)
+        </div>
+      </div>
+
+      <!-- NOTES TAB -->
+      <div class="tab-panel" id="tp-notes">
+        <div class="notes-area">
+          <div class="note-block">
+            <div class="note-title">Value-add thesis</div>
+            All 4 units are M-t-M at below-market rents. Immediate ability to reposition on turnover. 
+            Target delta: ~$300–400/unit/mo across 2BR units = $7,200–9,600/yr additional NOI once stabilized.
+          </div>
+          <div class="note-block">
+            <div class="note-title">3rd floor upside</div>
+            800 SF finished space, 2BR/1BA, own gas + 2 entrances. Estimated $1,600–1,750/mo market rent.
+            Requires legalization (permit + inspection). Timeline: 6–18 months. 
+            Adds ~$19–21K/yr gross income when legalized. Don't count it for DSCR underwriting.
+          </div>
+          <div class="note-block">
+            <div class="note-title">Parking income</div>
+            4-car garage + 2 surface spaces. Currently $450/mo ($5,400/yr). 
+            Stable, low-management income. Avondale market rate for garage: $150–200/space. 
+            Upside: raise to $175/space × 4 = $700/mo if under-priced.
+          </div>
+          <div class="note-block">
+            <div class="note-title">CapEx status</div>
+            Roof replaced 2020 · Electrical updated 2019 · ~100yr old building.
+            Budget for: plumbing inspection, HVAC units (forced air, per-unit), windows assessment.
+            Reserve: $8,000–12,000/yr recommended until full inspection complete.
+          </div>
+          <div class="note-block">
+            <div class="note-title">DSCR lender strategy</div>
+            Use IO period (1–2 yrs) to maximize early cashflow during lease-up.
+            Lender will use lower of actual or appraiser market rent — below-market rents 
+            may hurt initial qualification. Consider negotiating price to clear 1.25x cleanly.
+            Target lenders: Kiavi, Visio, Griffin Funding.
+          </div>
+          <div class="note-block">
+            <div class="note-title">Cook County tax watch</div>
+            14% of EGI is conservative — actual bills may vary. Request 3 years of actual tax bills 
+            from seller. Check if reassessment is pending (cookcountyassessor.com). 
+            A reassessment can add $3–6K/yr in taxes on a building this size.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Chicago Multifamily DSCR Calculator · Built for RS · Not financial advice · Verify all figures with your broker and lender
+</footer>
+
+<script>
+document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}).toUpperCase();
+
+const units = [
+  { id:'1F', type:'2BR/1BA', size:'1,350sf', current:1350, market:1750, informal:false },
+  { id:'2F', type:'2BR+den/1BA', size:'Lrg', current:1450, market:1900, informal:false },
+  { id:'1R', type:'1BR/1BA', size:'Std', current:1050, market:1250, informal:false },
+  { id:'2R', type:'1BR/1BA', size:'Std', current:1050, market:1250, informal:false },
+  { id:'3F', type:'2BR/1BA', size:'800sf', current:0, market:1650, informal:true },
+];
+
+function buildRentRoll() {
+  const tbody = document.getElementById('rent-tbody');
+  tbody.innerHTML = '';
+  let currentTotal = 0, marketTotal = 0;
+  units.forEach((u, i) => {
+    currentTotal += u.current * 12;
+    if (!u.informal) marketTotal += u.market * 12;
+    tbody.innerHTML += `<tr style="${u.informal?'opacity:0.55':''}">
+      <td><span class="unit-tag ${u.informal?'informal':''}">${u.id}</span></td>
+      <td>${u.type}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--text)">$${u.current > 0 ? u.current.toLocaleString() : '—'}</td>
+      <td><input class="rent-input" type="number" value="${u.market}" min="500" max="4000" step="50" onchange="updateMarket(${i},this.value);recalc()"></td>
+      <td>$${(u.current*12).toLocaleString()}</td>
+    </tr>`;
+  });
+  document.getElementById('rent-total').textContent = '$' + currentTotal.toLocaleString();
+  document.getElementById('rent-market-total').textContent = '$' + (marketTotal + 5400).toLocaleString();
+}
+
+function updateMarket(i, v) { units[i].market = +v; }
+
+function getGRI(useMarket, include3F) {
+  let gri = 5400;
+  units.forEach((u, i) => {
+    if (i === 4 && !include3F) return;
+    gri += (useMarket ? u.market : (u.current || 0)) * 12;
+  });
+  return gri;
+}
+
+function compute(price, downPct, rateTenths, amort, io, gri, vacPct, taxPct, insPct, maintPct, mgmtPct) {
+  const down = downPct / 100;
+  const rate = rateTenths / 10 / 100;
+  const loan = price * (1 - down);
+  const egi = gri * (1 - vacPct / 100);
+  const opexPct = (taxPct + insPct + maintPct + mgmtPct) / 100;
+  const opex = egi * opexPct;
+  const noi = egi - opex;
+  const mr = rate / 12;
+  const n = amort * 12;
+  const pmt = io > 0 ? loan * mr : loan * (mr * Math.pow(1+mr,n)) / (Math.pow(1+mr,n) - 1);
+  const ads = pmt * 12;
+  const dscr = noi / ads;
+  const cf = noi - ads;
+  const coc = cf / (price * down) * 100;
+  const capRate = noi / price * 100;
+  return { loan, egi, noi, opex, ads, dscr, cf, coc, capRate, pmt, gri };
+}
+
+function grade(dscr) { return dscr >= 1.25 ? 'good' : dscr >= 1.2 ? 'warn' : 'bad'; }
+function gradeCoC(v) { return v >= 6 ? 'good' : v >= 2 ? 'warn' : 'bad'; }
+function gradeCap(v) { return v >= 6 ? 'good' : v >= 5 ? 'warn' : 'bad'; }
+function gradeCF(v) { return v >= 2000 ? 'good' : v >= 0 ? 'warn' : 'bad'; }
+function fmt(n) { return n >= 1e6 ? '$'+(n/1e6).toFixed(2)+'M' : n >= 1e3 ? '$'+Math.round(n/100)*100/1000+'K' : '$'+Math.round(n).toLocaleString(); }
+function fmtMono(n) { return '$' + Math.round(n).toLocaleString(); }
+
+function recalc() {
+  const price = +document.getElementById('price').value;
+  const down = +document.getElementById('down').value;
+  const rate = +document.getElementById('rate').value;
+  const amort = +document.getElementById('amort').value;
+  const io = +document.getElementById('io').value;
+  const vac = +document.getElementById('vac').value;
+  const tax = +document.getElementById('tax').value;
+  const ins = +document.getElementById('ins').value;
+  const maint = +document.getElementById('maint').value;
+  const mgmt = +document.getElementById('mgmt').value;
+
+  document.getElementById('price-v').textContent = fmt(price);
+  document.getElementById('down-v').textContent = down + '%';
+  document.getElementById('rate-v').textContent = (rate/10).toFixed(1) + '%';
+  document.getElementById('amort-v').textContent = amort + ' yrs';
+  document.getElementById('io-v').textContent = io === 0 ? 'None' : io + 'yr IO';
+  document.getElementById('vac-v').textContent = vac + '%';
+  document.getElementById('tax-v').textContent = tax + '%';
+  document.getElementById('ins-v').textContent = ins + '%';
+  document.getElementById('maint-v').textContent = maint + '%';
+  document.getElementById('mgmt-v').textContent = mgmt + '%';
+
+  const gri = getGRI(false, false);
+  const r = compute(price, down, rate, amort, io, gri, vac, tax, ins, maint, mgmt);
+  const downAmt = price * down / 100;
+
+  // Metrics
+  const setMetric = (id, val, cls) => {
+    document.getElementById('mc-'+id).className = 'metric-card ' + cls;
+    document.getElementById('m-'+id).textContent = val;
+  };
+  setMetric('dscr', r.dscr.toFixed(2)+'x', grade(r.dscr));
+  setMetric('cap', r.capRate.toFixed(2)+'%', gradeCap(r.capRate));
+  setMetric('coc', r.coc.toFixed(1)+'%', gradeCoC(r.coc));
+  setMetric('cf', (r.cf >= 0 ? '+' : '') + fmtMono(r.cf), gradeCF(r.cf));
+  document.getElementById('m-cf-note').textContent = (r.cf >= 0 ? '+' : '') + fmtMono(r.cf/12) + '/mo';
+
+  // Breakdown
+  const vacAmt = r.gri * vac / 100;
+  document.getElementById('breakdown-table').innerHTML = `
+    <div class="bk-row"><span class="bk-label">Gross income (4 units + parking)</span><span class="bk-val">${fmtMono(r.gri)}/yr</span></div>
+    <div class="bk-row"><span class="bk-label">Less vacancy (${vac}%)</span><span class="bk-val neg">–${fmtMono(vacAmt)}</span></div>
+    <div class="bk-row"><span class="bk-label">Effective gross income</span><span class="bk-val">${fmtMono(r.egi)}</span></div>
+    <div class="bk-row"><span class="bk-label">Less operating expenses (${tax+ins+maint+mgmt}%)</span><span class="bk-val neg">–${fmtMono(r.opex)}</span></div>
+    <div class="bk-row bk-total"><span class="bk-label">Net operating income</span><span class="bk-val">${fmtMono(r.noi)}</span></div>
+    <div class="bk-divider"></div>
+    <div class="bk-row"><span class="bk-label">Annual debt service (${fmt(r.loan)} @ ${(rate/10).toFixed(1)}%${io>0?' IO':''})</span><span class="bk-val neg">–${fmtMono(r.ads)}</span></div>
+    <div class="bk-row bk-total"><span class="bk-label">Net cashflow</span><span class="bk-val ${r.cf>=0?'pos':'neg'}">${r.cf>=0?'+':''}${fmtMono(r.cf)}</span></div>
+    <div class="bk-divider"></div>
+    <div class="bk-row"><span class="bk-label">Down payment</span><span class="bk-val">${fmtMono(downAmt)}</span></div>
+    <div class="bk-row"><span class="bk-label">Monthly payment</span><span class="bk-val">${fmtMono(r.pmt)}/mo</span></div>
+  `;
+
+  // Verdict
+  const vd = document.getElementById('verdict');
+  if (r.dscr >= 1.25) {
+    vd.className = 'verdict good';
+    vd.textContent = `✓ Lendable — DSCR ${r.dscr.toFixed(2)}x clears the 1.25x threshold. DSCR lender qualifies this deal on property income alone. No W-2 needed.`;
+  } else if (r.dscr >= 1.20) {
+    vd.className = 'verdict warn';
+    vd.textContent = `⚠ Borderline at ${r.dscr.toFixed(2)}x. Try adding an IO period or negotiate price down ~5% to clear 1.25x. Some niche lenders go to 1.20x at a rate premium.`;
+  } else {
+    vd.className = 'verdict bad';
+    vd.textContent = `✗ Below threshold at ${r.dscr.toFixed(2)}x. Need to increase down payment, negotiate a lower price, or use market rents scenario to qualify. Consider portfolio lender instead.`;
+  }
+
+  // Scenarios
+  const scenarios = [
+    { label: 'Conservative', desc: 'Current rents · No 3F · 7.5%', rateT: 75, useMarket: false, inc3f: false, color: '#e0a030' },
+    { label: 'Base case', desc: 'Market rents · No 3F · 7.5%', rateT: 75, useMarket: true, inc3f: false, color: '#5090d0' },
+    { label: 'Upside', desc: 'Market + 3F · 6.8%', rateT: 68, useMarket: true, inc3f: true, color: '#4caf7d' },
+  ];
+  let scHtml = '';
+  scenarios.forEach(s => {
+    const sg = getGRI(s.useMarket, s.inc3f);
+    const sr = compute(price, down, s.rateT, amort, io, sg, vac, tax, ins, maint, mgmt);
+    const scf = sr.cf;
+    scHtml += `<div class="sc-card" style="border-top:2px solid ${s.color}">
+      <div class="sc-header">
+        <div class="sc-name" style="color:${s.color}">${s.label}</div>
+        <div class="sc-desc">${s.desc}</div>
+      </div>
+      <div class="sc-row"><span class="sc-row-label">Gross income</span><span class="sc-row-val">${fmtMono(sg)}/yr</span></div>
+      <div class="sc-row"><span class="sc-row-label">NOI</span><span class="sc-row-val">${fmtMono(sr.noi)}</span></div>
+      <div class="sc-row"><span class="sc-row-label">Debt service</span><span class="sc-row-val">–${fmtMono(sr.ads)}</span></div>
+      <div class="sc-row"><span class="sc-row-label">DSCR</span><span class="sc-row-val" style="color:${sr.dscr>=1.25?'var(--green)':sr.dscr>=1.2?'var(--warn)':'var(--red)'}">${sr.dscr.toFixed(2)}x</span></div>
+      <div class="sc-row"><span class="sc-row-label">Cap rate</span><span class="sc-row-val">${sr.capRate.toFixed(2)}%</span></div>
+      <div class="sc-row"><span class="sc-row-label">CoC return</span><span class="sc-row-val">${sr.coc.toFixed(1)}%</span></div>
+      <div class="sc-row"><span class="sc-row-label">Annual CF</span><span class="sc-row-val" style="color:${scf>=0?'var(--green)':'var(--red)'}">${scf>=0?'+':''}${fmtMono(scf)}</span></div>
+    </div>`;
+  });
+  document.getElementById('scenario-grid').innerHTML = scHtml;
+}
+
+function showTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`[onclick="showTab('${id}')"]`).classList.add('active');
+  document.getElementById('tp-'+id).classList.add('active');
+}
+
+buildRentRoll();
+recalc();
+</script>
+</body>
+</html>
